@@ -1,10 +1,10 @@
 {
-  "revision": "8fbabb983f3b3c392d123fd5257b56f4103fdd08",
-  "project": "compute-worker",
+  "revision": "c26835dc2f577ab6a90480e2dfe606e4432d90b2",
+  "project": "openreader",
   "tests": [
-    "packages/compute-worker/tests/compute/algorithms/pdf-merge-text-with-regions.test.ts",
-    "packages/compute-worker/tests/compute/algorithms/pdf-parse-normalize-text-items.test.ts",
-    "packages/compute-worker/tests/compute/algorithms/pdf-stitch-cross-page-blocks.test.ts",
-    "packages/compute-worker/tests/unit/pdf-inline-reading-order.test.ts"
+    "tests/unit/admin-tts-instructions.vitest.spec.ts",
+    "tests/unit/cloned-voices.vitest.spec.ts",
+    "tests/unit/fish-audio.vitest.spec.ts",
+    "tests/unit/openrouter.vitest.spec.ts"
   ]
 }
