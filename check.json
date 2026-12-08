@@ -1,10 +1,11 @@
 {
-  "revision": "c26835dc2f577ab6a90480e2dfe606e4432d90b2",
+  "revision": "3b7e499076ff27e40f087c0fd2035497965ad29c",
   "project": "openreader",
   "tests": [
-    "tests/unit/admin-tts-instructions.vitest.spec.ts",
+    "tests/unit/audiobooks-routes.vitest.spec.ts",
     "tests/unit/cloned-voices.vitest.spec.ts",
     "tests/unit/fish-audio.vitest.spec.ts",
-    "tests/unit/openrouter.vitest.spec.ts"
+    "tests/unit/fish-default-model-upgrade.vitest.spec.ts",
+    "tests/unit/voices-v1.vitest.spec.ts"
   ]
 }

@@ -1,0 +1,58 @@
+name: Postgres upgrade
+
+# Runs only when this file changes. Migrates a real database from main to the candidate.
+on:
+  push:
+    branches: [ci/cross-platform]
+    paths: ['.github/workflows/postgres-upgrade.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  upgrade:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: 2219b4eed34c286ef25a463fbb82920f957d8eb2, path: base, persist-credentials: false }
+      - uses: actions/checkout@v5
+        with: { ref: 3b7e499076ff27e40f087c0fd2035497965ad29c, path: candidate, persist-credentials: false }
+      - uses: actions/setup-node@v5
+        with: { node-version: 26, package-manager-cache: false }
+      - uses: pnpm/action-setup@v6
+        with: { package_json_file: candidate/package.json }
+      - run: pnpm install --frozen-lockfile
+        working-directory: candidate
+      - working-directory: candidate/packages/database
+        run: |
+          cat > upgrade-check.mjs <<'JS'
+          import assert from 'node:assert/strict';
+          import { drizzle } from 'drizzle-orm/node-postgres';
+          import { migrate } from 'drizzle-orm/node-postgres/migrator';
+          import pg from 'pg';
+          const pool = new pg.Pool({ connectionString: 'postgresql://postgres:test@localhost:5432/postgres' });
+          const run = (folder) => migrate(drizzle(pool), { migrationsFolder: folder });
+          const add = (slug, type, model) => pool.query(
+            'insert into admin_providers (id, slug, display_name, provider_type, api_key_ciphertext, api_key_iv, default_model, enabled, created_at, updated_at) values ($1, $1, $1, $2, $3, $3, $4, 1, 1, 1)',
+            [slug, type, 'x', model]);
+          const models = async () => Object.fromEntries((await pool.query('select slug, default_model from admin_providers order by slug')).rows.map((r) => [r.slug, r.default_model]));
+          await run('../../../base/packages/database/migrations/postgres');
+          await add('fish-blank', 'fish-audio', ' '); await add('fish-null', 'fish-audio', null);
+          await add('fish-s2', 'fish-audio', 's2-pro'); await add('other', 'openrouter', null);
+          console.log('main', await models());
+          await run('migrations/postgres');
+          await add('fish-new', 'fish-audio', null);
+          await run('migrations/postgres');
+          console.log('upgraded', await models());
+          assert.deepEqual(await models(), { 'fish-blank': 's2.1-pro-free', 'fish-new': null, 'fish-null': 's2.1-pro-free', 'fish-s2': 's2-pro', other: null });
+          await pool.end();
+          JS
+          node upgrade-check.mjs
