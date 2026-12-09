@@ -1,5 +1,5 @@
 {
-  "revision": "b85d4741f65645b8b8a6fb1894ee8011877c5668",
+  "revision": "73bb8c292fea1036df0bb107ee01fe6ba1ac1c9d",
   "project": "openreader",
   "tests": [
     "tests/unit/fish-audio.vitest.spec.ts",
