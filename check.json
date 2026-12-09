@@ -1,5 +1,5 @@
 {
-  "revision": "9ede627128509f929df16d1f9b073b88f0af146c",
+  "revision": "1d0692776d778c2bc8ba1e7f8da964e76aacc38c",
   "project": "openreader",
   "tests": [
     "tests/unit/highlight-token-alignment.vitest.spec.ts",
