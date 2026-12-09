@@ -1,10 +1,8 @@
 {
-  "revision": "c3b4bef7a9b77d65b6bf83f83332abff79c7a3cd",
-  "project": "compute-worker",
+  "revision": "b85d4741f65645b8b8a6fb1894ee8011877c5668",
+  "project": "openreader",
   "tests": [
-    "packages/compute-worker/tests/unit/playback-fish-brackets.test.ts",
-    "packages/compute-worker/tests/unit/playback-kokoro-timings.test.ts",
-    "packages/compute-worker/tests/unit/playback-audio-first.test.ts",
-    "packages/compute-worker/tests/unit/playback-segment-retry.test.ts"
+    "tests/unit/fish-audio.vitest.spec.ts",
+    "tests/unit/cloned-voices.vitest.spec.ts"
   ]
 }
