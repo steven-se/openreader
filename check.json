@@ -1,8 +1,10 @@
 {
   "revision": "35f10b9949468dc2d2708ce20afbe3288bfdc937",
-  "project": "openreader",
+  "project": "compute-worker",
   "tests": [
-    "tests/unit/fish-audio.vitest.spec.ts",
-    "tests/unit/cloned-voices.vitest.spec.ts"
+    "packages/compute-worker/tests/unit/playback-fish-timings.test.ts",
+    "packages/compute-worker/tests/unit/playback-kokoro-timings.test.ts",
+    "packages/compute-worker/tests/unit/playback-audio-first.test.ts",
+    "packages/compute-worker/tests/unit/playback-segment-retry.test.ts"
   ]
 }
