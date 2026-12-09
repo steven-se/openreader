@@ -145,6 +145,17 @@ describe('shared viewer highlight token alignment', () => {
       .toEqual(joined ? [{ start: 0, end: 1 }, { start: 0, end: 1 }] : ranges);
   });
 
+  test.each([
+    [['中国', '人民'], ['中国人', '民'], [{ start: 0, end: 0 }, { start: 0, end: 1 }]],
+    [['人民', '银行'], ['人', '民银行'], [{ start: 0, end: 1 }, { start: 1, end: 1 }]],
+  ])('does not extend %j when they share a token of %j', (words, texts, expected) => {
+    const tokens = texts.map((text) => ({ text, gapBefore: '' }));
+    const heard = alignmentWords(words);
+    const ranges = buildAlignmentTokenRanges(heard, tokens.map((token) => token.text));
+    expect(ranges).toEqual(expected);
+    expect(extendRangesToWholeWords(ranges, heard, words, tokens)).toEqual(expected);
+  });
+
   test('leaves ranges alone when the words and tokens spell different text', () => {
     const ranges = [{ start: 0, end: 0 }, { start: 1, end: 1 }];
     const tokens = ['CO', '2', 'https'].map((text) => ({ text, gapBefore: '' }));

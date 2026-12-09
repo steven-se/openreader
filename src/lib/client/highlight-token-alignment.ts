@@ -289,8 +289,10 @@ export function extendRangesToWholeWords(
   });
 
   const continuesWord = new Set<number>();
-  for (const word of wordRanges) {
+  for (const [index, word] of wordRanges.entries()) {
     if (!word) continue;
+    // Text without spaces can break into tokens that each hold parts of two words.
+    if (wordRanges[index - 1]?.end === word.start || wordRanges[index + 1]?.start === word.end) continue;
     for (let i = word.start + 1; i <= word.end; i += 1) {
       const { gapBefore } = targets[i];
       if (/\s/.test(gapBefore)) continue;
