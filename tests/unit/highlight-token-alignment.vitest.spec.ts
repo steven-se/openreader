@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 
 import {
   buildAlignmentTokenRanges,
+  extendRangesToWholeWords,
   findBestHighlightTokenMatch,
 } from '../../src/lib/client/highlight-token-alignment';
 import { segmentWords } from '@openreader/tts/language';
@@ -103,5 +104,38 @@ describe('shared viewer highlight token alignment', () => {
       null,
       { start: 2, end: 2 },
     ]);
+  });
+
+  test('extends a range to every token of its word, and only that word', () => {
+    const tokens = [
+      { text: 'atmospheric', afterSpace: false },
+      { text: 'CO', afterSpace: true },
+      { text: '2', afterSpace: false },
+      { text: 'and', afterSpace: true },
+      { text: 'mod', afterSpace: true },
+      { text: 'els', afterSpace: false },
+      { text: '10', afterSpace: false },
+      { text: '11', afterSpace: false },
+    ];
+    // "CO2- and" is narrated as "CO2and".
+    const words = ['atmospheric', 'CO2and', 'models', '10', '11'];
+    const each = tokens.map((_, index) => ({ start: index, end: index }));
+    expect(extendRangesToWholeWords([...each, null], words, tokens)).toEqual([
+      { start: 0, end: 0 },
+      { start: 1, end: 2 },
+      { start: 1, end: 2 },
+      { start: 3, end: 3 },
+      { start: 4, end: 5 },
+      { start: 4, end: 5 },
+      { start: 6, end: 6 },
+      { start: 7, end: 7 },
+      null,
+    ]);
+  });
+
+  test('leaves ranges alone when the words and tokens spell different text', () => {
+    const ranges = [{ start: 0, end: 0 }, { start: 1, end: 1 }];
+    const tokens = ['CO', '2', 'https'].map((text) => ({ text, afterSpace: false }));
+    expect(extendRangesToWholeWords(ranges, ['CO2', 'link'], tokens)).toEqual(ranges);
   });
 });

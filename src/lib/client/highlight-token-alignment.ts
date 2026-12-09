@@ -261,6 +261,41 @@ export function buildAlignmentTokenRanges(
 }
 
 /**
+ * A PDF can draw one word as several tokens: "CO" and a subscript "2", or the
+ * halves of a word hyphenated across lines. Extend each range to all the tokens
+ * of the words it touches, but never across a visible space: narration reads
+ * "one- or two-letter" as "oneor". Ranges stay as they are when the words and
+ * the tokens do not spell the same text.
+ */
+export function extendRangesToWholeWords(
+  ranges: Array<HighlightTokenRange | null>,
+  wordTexts: string[],
+  targets: Array<{ text: string; afterSpace: boolean }>,
+): Array<HighlightTokenRange | null> {
+  const wordRanges = buildExactConcatenatedRanges(
+    wordTexts.map(normalizeHighlightToken),
+    targets.map((target) => normalizeHighlightToken(target.text)),
+  );
+  if (!wordRanges) return ranges;
+
+  const continuesWord = new Set<number>();
+  for (const word of wordRanges) {
+    if (!word) continue;
+    for (let i = word.start + 1; i <= word.end; i += 1) {
+      if (!targets[i].afterSpace) continuesWord.add(i);
+    }
+  }
+
+  return ranges.map((range) => {
+    if (!range) return null;
+    let { start, end } = range;
+    while (continuesWord.has(start)) start -= 1;
+    while (continuesWord.has(end + 1)) end += 1;
+    return { start, end };
+  });
+}
+
+/**
  * Map each spoken (Whisper-aligned) word onto a char span of an already-resolved
  * region of rendered text. This is the single word→DOM mapping primitive shared
  * by every viewer (EPUB, HTML/MD/TXT, PDF-style): the caller resolves the region
