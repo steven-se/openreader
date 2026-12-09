@@ -263,26 +263,39 @@ export function buildAlignmentTokenRanges(
 /**
  * A PDF can draw one word as several tokens: "CO" and a subscript "2", or the
  * halves of a word hyphenated across lines. Extend each range to all the tokens
- * of the words it touches, but never across a visible space: narration reads
- * "one- or two-letter" as "oneor". Ranges stay as they are when the words and
- * the tokens do not spell the same text.
+ * of the narrated words it touches. Narration also joins "one- or" and, at a
+ * line end, "long-lived", so never extend across a visible space, or across a
+ * hyphen when either side was heard as its own word. Ranges stay as they are
+ * when the narrated words and the tokens do not spell the same text.
  */
 export function extendRangesToWholeWords(
   ranges: Array<HighlightTokenRange | null>,
-  wordTexts: string[],
-  targets: Array<{ text: string; afterSpace: boolean }>,
+  alignmentWords: TTSSentenceAlignment['words'],
+  narratedTexts: string[],
+  targets: Array<{ text: string; gapBefore: string }>,
 ): Array<HighlightTokenRange | null> {
+  const targetNorms = targets.map((target) => normalizeHighlightToken(target.text));
   const wordRanges = buildExactConcatenatedRanges(
-    wordTexts.map(normalizeHighlightToken),
-    targets.map((target) => normalizeHighlightToken(target.text)),
+    narratedTexts.map(normalizeHighlightToken),
+    targetNorms,
   );
   if (!wordRanges) return ranges;
+
+  const heardAlone = new Set<number>();
+  ranges.forEach((range, index) => {
+    if (range && targetNorms[range.start] === normalizeHighlightToken(alignmentWords[index].text)) {
+      heardAlone.add(range.start);
+    }
+  });
 
   const continuesWord = new Set<number>();
   for (const word of wordRanges) {
     if (!word) continue;
     for (let i = word.start + 1; i <= word.end; i += 1) {
-      if (!targets[i].afterSpace) continuesWord.add(i);
+      const { gapBefore } = targets[i];
+      if (/\s/.test(gapBefore)) continue;
+      if (gapBefore.includes('-') && (heardAlone.has(i - 1) || heardAlone.has(i))) continue;
+      continuesWord.add(i);
     }
   }
 

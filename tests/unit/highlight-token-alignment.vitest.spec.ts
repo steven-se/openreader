@@ -108,19 +108,19 @@ describe('shared viewer highlight token alignment', () => {
 
   test('extends a range to every token of its word, and only that word', () => {
     const tokens = [
-      { text: 'atmospheric', afterSpace: false },
-      { text: 'CO', afterSpace: true },
-      { text: '2', afterSpace: false },
-      { text: 'and', afterSpace: true },
-      { text: 'mod', afterSpace: true },
-      { text: 'els', afterSpace: false },
-      { text: '10', afterSpace: false },
-      { text: '11', afterSpace: false },
+      { text: 'atmospheric', gapBefore: '' },
+      { text: 'CO', gapBefore: ' ' },
+      { text: '2', gapBefore: '' },
+      { text: 'and', gapBefore: '- ' },
+      { text: 'mod', gapBefore: ' ' },
+      { text: 'els', gapBefore: '-' },
+      { text: '10', gapBefore: '' },
+      { text: '11', gapBefore: '' },
     ];
-    // "CO2- and" is narrated as "CO2and".
-    const words = ['atmospheric', 'CO2and', 'models', '10', '11'];
+    const narrated = ['atmospheric', 'CO2and', 'models', '10', '11'];
+    const heard = alignmentWords(['atmospheric', 'CO', 'too', 'end', 'models', 'models', '10', '11', '']);
     const each = tokens.map((_, index) => ({ start: index, end: index }));
-    expect(extendRangesToWholeWords([...each, null], words, tokens)).toEqual([
+    expect(extendRangesToWholeWords([...each, null], heard, narrated, tokens)).toEqual([
       { start: 0, end: 0 },
       { start: 1, end: 2 },
       { start: 1, end: 2 },
@@ -133,9 +133,21 @@ describe('shared viewer highlight token alignment', () => {
     ]);
   });
 
+  test.each([
+    [['long', 'lived'], false],
+    [['long', 'lift'], false],
+    [['lung', 'lived'], false],
+    [['longlived', 'longlived'], true],
+  ])('joins the sides of a line-end hyphen heard as %j: %s', (heard, joined) => {
+    const ranges = [{ start: 0, end: 0 }, { start: 1, end: 1 }];
+    const tokens = [{ text: 'long', gapBefore: '' }, { text: 'lived', gapBefore: '-' }];
+    expect(extendRangesToWholeWords(ranges, alignmentWords(heard), ['longlived'], tokens))
+      .toEqual(joined ? [{ start: 0, end: 1 }, { start: 0, end: 1 }] : ranges);
+  });
+
   test('leaves ranges alone when the words and tokens spell different text', () => {
     const ranges = [{ start: 0, end: 0 }, { start: 1, end: 1 }];
-    const tokens = ['CO', '2', 'https'].map((text) => ({ text, afterSpace: false }));
-    expect(extendRangesToWholeWords(ranges, ['CO2', 'link'], tokens)).toEqual(ranges);
+    const tokens = ['CO', '2', 'https'].map((text) => ({ text, gapBefore: '' }));
+    expect(extendRangesToWholeWords(ranges, alignmentWords(['CO', '2']), ['CO2', 'link'], tokens)).toEqual(ranges);
   });
 });

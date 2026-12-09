@@ -71,7 +71,7 @@ type PDFToken = {
   spanIndex: number;
   textNode: Text;
   text: string;
-  afterSpace: boolean;
+  gapBefore: string;
   startOffset: number;
   endOffset: number;
 };
@@ -460,7 +460,7 @@ export function highlightPattern(
         spanIndex,
         textNode,
         text: token.text,
-        afterSpace: /\s/.test(gap + textContent.slice(gapStart, token.start)),
+        gapBefore: gap + textContent.slice(gapStart, token.start),
         startOffset: token.start,
         endOffset: token.end,
       });
@@ -665,6 +665,7 @@ export function highlightWordIndex(
     const tokens = lastTokens.slice(start, end + 1);
     const relativeRanges = extendRangesToWholeWords(
       buildAlignmentTokenRanges(words, tokens.map((token) => token.text), { fillGaps: true }),
+      words,
       lastSentenceWords,
       tokens,
     );

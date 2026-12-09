@@ -99,6 +99,10 @@ describe('independent PDF segment and word highlights', () => {
       ['Dry', 'co', '-tune', 'rises'], ['Dry', 'CO2', 'CO2', 'rises']],
     ['words narration joins across a space', 'oneor twoto four', ['one- or two', '-', ' ', 'to four'],
       ['one', 'or', 'two', 'to', 'four'], ['one', 'or', 'two', 'to', 'four']],
+    ['a word split at a line end', 'new models', ['new mod-', 'els'],
+      ['knew', 'models'], ['new', 'models']],
+    ['a compound split at a line end', 'longlived gas', ['long-', 'lived gas'],
+      ['long', '-lived', 'gas'], ['long', 'lived', 'gas']],
   ])('highlights whole words: %s', (_case, text, [first, ...parts], heard, expected) => {
     surface.span.textContent = first;
     for (const part of parts) {
