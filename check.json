@@ -1,9 +1,8 @@
 {
-  "revision": "93e3b80ac5e4a6dce311123ea9e9f5fd00e90e41",
+  "revision": "35f10b9949468dc2d2708ce20afbe3288bfdc937",
   "project": "openreader",
   "tests": [
-    "tests/unit/highlight-token-alignment.vitest.spec.ts",
-    "tests/unit/highlight-word-locate.vitest.spec.ts",
-    "tests/unit/pdf-highlights.vitest.spec.ts"
+    "tests/unit/fish-audio.vitest.spec.ts",
+    "tests/unit/cloned-voices.vitest.spec.ts"
   ]
 }
