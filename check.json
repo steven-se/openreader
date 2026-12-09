@@ -1,11 +1,9 @@
 {
-  "revision": "3b7e499076ff27e40f087c0fd2035497965ad29c",
+  "revision": "9ede627128509f929df16d1f9b073b88f0af146c",
   "project": "openreader",
   "tests": [
-    "tests/unit/audiobooks-routes.vitest.spec.ts",
-    "tests/unit/cloned-voices.vitest.spec.ts",
-    "tests/unit/fish-audio.vitest.spec.ts",
-    "tests/unit/fish-default-model-upgrade.vitest.spec.ts",
-    "tests/unit/voices-v1.vitest.spec.ts"
+    "tests/unit/highlight-token-alignment.vitest.spec.ts",
+    "tests/unit/highlight-word-locate.vitest.spec.ts",
+    "tests/unit/pdf-highlights.vitest.spec.ts"
   ]
 }
